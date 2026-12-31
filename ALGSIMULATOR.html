@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Matrix 90° Rotation Simulator</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;600;700&family=IBM+Plex+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#eef1f6;--card:#fff;--ink:#17223b;--mute:#5d6880;--line:#d5dbe7;--a:#2563eb;--b:#0891b2;--t:#4f46e5;--hl:#cfe0ff;--tile:#64748b;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#101624;--card:#182033;--ink:#e8ecf5;--mute:#9aa5bd;--line:#2d3850;--hl:#1e3a73;--tile:#475569}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#101624;--card:#182033;--ink:#e8ecf5;--mute:#9aa5bd;--line:#2d3850;--hl:#1e3a73;--tile:#475569}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box;margin:0}
+body{background:var(--bg);color:var(--ink);font:15px/1.7 "IBM Plex Sans",system-ui,sans-serif;padding:12px}
+main{max-width:1100px;margin:auto}
+h1{font-size:1.35rem;color:var(--a)}
+header{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between;margin-bottom:10px}
+button,select{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:8px;padding:6px 10px;cursor:pointer}
+button:disabled{opacity:.4;cursor:default}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--a)}
+.work{display:flex;flex-direction:column;gap:10px}
+.pane{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px;min-width:0}
+#code{direction:ltr;font:12.5px/1.75 "IBM Plex Mono",monospace;overflow:auto;max-height:36vh;position:relative}
+.ln{white-space:pre;display:flex;min-width:max-content;padding-right:8px}
+.ln i{font-style:normal;width:4.4em;flex:none;color:var(--mute)}
+.ln.on{background:var(--hl);font-weight:600}
+.ln.on i{color:var(--ink)}
+#phase{font-weight:700;text-align:center}
+#stage{position:relative;direction:ltr;width:100%;margin:6px auto;max-width:270px}
+.slot,.tile{position:absolute;padding:3px}
+.slot span,.tile span{display:grid;place-items:center;height:100%;border-radius:8px;font:600 1.25rem "IBM Plex Mono",monospace}
+.slot span{border:2px dashed var(--line);color:var(--mute)}
+.slot.diag span{border-style:solid;background:color-mix(in srgb,var(--mute) 18%,transparent)}
+.slot.A span{border-color:var(--a)}.slot.B span{border-color:var(--b)}
+.tile{transition:left .4s,top .4s;z-index:1}
+.tile span{background:var(--tile);color:#fff}
+.tile.A span{background:var(--a)}.tile.B span{background:var(--b)}.tile.T span{background:var(--t)}
+.idx{position:absolute;color:var(--mute);font:11px "IBM Plex Mono",monospace}
+#vars{direction:ltr;display:flex;gap:8px;justify-content:center;flex-wrap:wrap;font-family:"IBM Plex Mono",monospace}
+#vars b{border:1px solid var(--line);border-radius:6px;padding:0 8px}
+#msg{min-height:3.6em;text-align:center;margin:8px 0}
+bdi{font-family:"IBM Plex Mono",monospace;direction:ltr;unicode-bidi:isolate}
+.cmp{display:flex;gap:20px;justify-content:center;flex-wrap:wrap;font-size:.85rem;text-align:center}
+.mini{direction:ltr;display:grid;gap:2px;font-family:"IBM Plex Mono",monospace}
+.mini span{border:1px solid var(--line);border-radius:4px;min-width:26px}
+#out{direction:ltr;text-align:left;font-family:"IBM Plex Mono",monospace;white-space:pre;min-height:1.7em;border-top:1px solid var(--line);margin-top:8px}
+.bar{position:sticky;bottom:env(safe-area-inset-bottom,0px);background:var(--bg);padding:8px 0;display:flex;flex-wrap:wrap;gap:6px;justify-content:center;z-index:5}
+.bar input[type=range]{width:100%;accent-color:var(--a)}
+#play{background:var(--a);color:#fff;border-color:var(--a);font-weight:700}
+@media(min-width:760px){.work{display:grid;direction:ltr;grid-template-columns:1.15fr 1fr;align-items:start}.work>*{direction:ltr}#code{max-height:74vh;order:1}.right{order:2}}
+@media(max-width:759px){.right{order:-1}}
+@media(prefers-reduced-motion:reduce){.tile{transition:none}}
+</style>
+</head>
+<body>
+<main>
+<header>
+<h1>Rotate a Matrix 90° Clockwise</h1>
+<div>
+<select id="size" aria-label="Size"><option value="3">3×3</option><option value="4">4×4</option><option value="5">5×5</option></select>
+<button id="rand">Random values</button>
+</div>
+</header>
+<div class="work">
+<section class="pane" id="code" aria-label="Code"></section>
+<section class="pane right">
+<div id="phase"></div>
+<div id="stage"></div>
+<div id="vars"></div>
+<p id="msg" aria-live="polite"></p>
+<div class="cmp"><div>Original<div class="mini" id="orig"></div></div><div>Target<div class="mini" id="goal"></div></div></div>
+<div id="out"></div>
+</section>
+</div>
+<nav class="bar">
+<input type="range" id="seek" min="0" value="0" aria-label="Execution position">
+<button id="reset">Reset</button>
+<button id="back">Step back</button>
+<button id="play">Run</button>
+<button id="next">Step forward</button>
+<button id="end">Skip to result</button>
+<select id="speed" aria-label="Speed"><option value="1300">Slow</option><option value="750" selected>Normal</option><option value="300">Fast</option></select>
+</nav>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+let N=3,vals=[],S=[],k=0,timer=null,tiles=[],slots=[];
+const code=()=>{
+const rows=[];for(let r=0;r<N;r++)rows.push('{'+vals.slice(r*N,r*N+N).join(', ')+'}');
+return ['#include <stdio.h>','#define N '+N,'','void rotate90(int m[N][N]) {','    for (int i = 0; i < N; i++) {','        for (int j = i + 1; j < N; j++) {','            int temp = m[i][j];','            m[i][j] = m[j][i];','            m[j][i] = temp;','        }','    }','    for (int i = 0; i < N; i++) {','        for (int j = 0; j < N / 2; j++) {','            int temp = m[i][j];','            m[i][j] = m[i][N - 1 - j];','            m[i][N - 1 - j] = temp;','        }','    }','}','','int main(void) {','    int m[N][N] = {\n        '+rows.join(',\n        ')+'\n    };','    rotate90(m);','    for (int i = 0; i < N; i++) {','        for (int j = 0; j < N; j++)','            printf("%3d", m[i][j]);','        printf("\\n");','    }','    return 0;','}']};
+const c=t=>'<bdi>'+t+'</bdi>';
+function build(){
+S=[];
+const g=[],pos=vals.map((v,t)=>t);
+for(let r=0;r<N;r++)g.push([...Array(N).keys()].map(x=>r*N+x));
+let phase='Start',ph=0,out='';
+const snap=(ln,msg,o={})=>S.push({ln,msg,pos:[...pos],phase,ph,out,ghost:null,A:null,B:null,vars:{},...o});
+snap(20,'The program starts at '+c('main')+'. Press Step forward or Run.');
+snap(21,'The matrix is allocated in memory and filled row by row.');
+snap(22,'Call '+c('rotate90')+'. The matrix is passed by address, so the original is modified.');
+const swap=(base,a,b,i,j)=>{
+const A=a[0]*N+a[1],B=b[0]*N+b[1],ta=g[a[0]][a[1]],tb=g[b[0]][b[1]];
+const n=(p)=>c('m['+p[0]+']['+p[1]+']');
+const v={i,j,temp:vals[ta]},o={A,B,vars:v};
+pos[ta]='T';
+snap(base,'Save '+n(a)+' = '+c(vals[ta])+' in '+c('temp')+' so it is not lost.',{...o,ghost:{s:A,v:vals[ta]}});
+pos[tb]=A;
+snap(base+1,'Copy '+c(vals[tb])+' from '+n(b)+' to '+n(a)+'. A copy remains in the old cell.',{...o,ghost:{s:B,v:vals[tb]}});
+pos[ta]=B;g[a[0]][a[1]]=tb;g[b[0]][b[1]]=ta;
+snap(base+2,'Write '+c('temp')+' into '+n(b)+'. Swap complete.',o);
+};
+const loop=(ln,name,val,lim,i)=>{
+const ok=val<lim,v=name=='i'?{i:val}:{i,j:val};
+snap(ln,'Condition '+c(name+' < '+(name=='j'&&ph==2?'N / 2':'N'))+' is '+c(val+' < '+lim)+(ok?': true, enter the loop.':': false, exit the loop.'),{vars:v});
+return ok};
+snap(3,'Enter the function. Plan: transpose the matrix, then reverse each row.');
+ph=1;phase='Phase 1: Transpose (swap across the diagonal)';
+for(let i=0;loop(4,'i',i,N);i++)
+for(let j=i+1;loop(5,'j',j,N,i);j++)swap(6,[i,j],[j,i],i,j);
+ph=2;phase='Phase 2: Reverse each row';
+for(let i=0;loop(11,'i',i,N);i++)
+for(let j=0;loop(12,'j',j,Math.floor(N/2),i);j++)swap(13,[i,j],[i,N-1-j],i,j);
+ph=0;phase='Rotation complete';
+snap(18,'The function returns to '+c('main')+'.');
+for(let i=0;i<N;i++){
+out+=g[i].map(t=>String(vals[t]).padStart(3)).join('')+'\n';
+snap(25,'Print row '+c(i)+'.',{vars:{i}});
+}
+snap(28,'Program finished. The matrix matches the target.');
+}
+function place(el,r,col){el.style.left=col/N*100+'%';el.style.top=r/(N+1.5)*100+'%';el.style.width=100/N+'%';el.style.height=100/(N+1.5)+'%'}
+function setup(){
+stop();build();k=0;
+$('code').innerHTML=code().map((t,i)=>'<div class="ln"><i></i>'+t.replace(/</g,'&lt;')+'</div>').join('');
+let num=1;[...$('code').children].forEach(d=>{d.firstChild.textContent=num;num+=d.textContent.split('\n').length});
+const st=$('stage');st.innerHTML='';st.style.aspectRatio=N+'/'+(N+1.5);
+const mk=(cls)=>{const d=document.createElement('div');d.className=cls;d.innerHTML='<span></span>';st.append(d);return d};
+slots=[];for(let s=0;s<N*N;s++){const d=mk('slot');place(d,Math.floor(s/N),s%N);slots.push(d)}
+const t=mk('slot');place(t,N+.45,(N-1)/2);
+const l=document.createElement('div');l.className='idx';l.textContent='temp';l.style.cssText='left:0;width:100%;text-align:center;top:'+(N+.08)/(N+1.5)*100+'%';st.append(l);
+tiles=vals.map(v=>{const d=mk('tile');d.firstChild.textContent=v;return d});
+const mini=(id,f)=>{const e=$(id);e.style.gridTemplateColumns='repeat('+N+',auto)';e.innerHTML='';for(let r=0;r<N;r++)for(let x=0;x<N;x++){const s=document.createElement('span');s.textContent=f(r,x);e.append(s)}};
+mini('orig',(r,x)=>vals[r*N+x]);mini('goal',(r,x)=>vals[(N-1-x)*N+r]);
+$('seek').max=S.length-1;show();
+}
+function show(){
+const s=S[k];
+[...$('code').children].forEach((d,i)=>{const on=i==s.ln;d.classList.toggle('on',on);d.firstChild.textContent=(on?'▶ ':'')+d.firstChild.textContent.replace('▶ ','')});
+const L=$('code').children[s.ln],box=$('code');box.scrollTop=L.offsetTop-box.clientHeight/2;box.scrollLeft=0;
+slots.forEach((d,i)=>{d.className='slot'+(s.ph==1&&i%(N+1)==0?' diag':'')+(i===s.A?' A':i===s.B?' B':'');d.firstChild.textContent=s.ghost&&s.ghost.s===i?s.ghost.v:''});
+s.pos.forEach((p,t)=>{const d=tiles[t];if(p==='T')place(d,N+.45,(N-1)/2);else place(d,Math.floor(p/N),p%N);d.className='tile'+(p==='T'?' T':p===s.A?' A':p===s.B?' B':'')});
+$('phase').textContent=s.phase;$('msg').innerHTML=s.msg;
+$('vars').innerHTML=Object.entries(s.vars).map(([n,v])=>'<b>'+n+' = '+v+'</b>').join('');
+$('out').textContent=s.out;$('seek').value=k;
+$('back').disabled=k==0;$('next').disabled=$('end').disabled=k==S.length-1;
+}
+function stop(){clearInterval(timer);timer=null;$('play').textContent='Run'}
+function play(){
+if(timer)return stop();
+if(k==S.length-1)k=0;
+$('play').textContent='Pause';show();
+timer=setInterval(()=>{if(k<S.length-1){k++;show()}if(k==S.length-1)stop()},+$('speed').value);
+}
+const go=n=>{stop();k=Math.max(0,Math.min(S.length-1,n));show()};
+$('play').onclick=play;
+$('next').onclick=()=>go(k+1);$('back').onclick=()=>go(k-1);
+$('reset').onclick=()=>go(0);$('end').onclick=()=>go(S.length-1);
+$('seek').oninput=e=>go(+e.target.value);
+$('speed').onchange=()=>{if(timer){stop();play()}};
+const fill=()=>vals=[...Array(N*N).keys()].map(x=>x+1);
+$('size').onchange=e=>{N=+e.target.value;fill();setup()};
+$('rand').onclick=()=>{vals=vals.map(()=>Math.floor(Math.random()*90)+10);setup()};
+addEventListener('keydown',e=>{if(/SELECT|INPUT/.test(e.target.tagName))return;if(e.key=='ArrowRight')go(k+1);if(e.key=='ArrowLeft')go(k-1)});
+fill();setup();
+</script>
+</body>
+</html>
