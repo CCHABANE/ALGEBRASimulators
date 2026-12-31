@@ -1,6 +1,10 @@
 # ALGEBRA Simulators
 
 Interactive simulators that show algebra algorithms step by step, with C code and animated matrices.
+this can help you understanding matrix rotation 90 degree you can take code and then try to make another simulators
+like **GAUSSE ELIMINATION** or **DETERMINANT CALCULATION**
+
+
 
 ## Simulators
 
